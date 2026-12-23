@@ -53,3 +53,32 @@ class AnalyzeResponse(BaseModel):
 
     token_usage: TokenUsage
     estimated_cost_usd: float
+
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "candidate_name": "John Smith",
+                    "score": 78,
+                    "matched_skills": [
+                        "Python",
+                        "FastAPI",
+                        "SQL"
+                    ],
+                    "missing_skills": [
+                        "Docker"
+                    ],
+                    "reasoning": (
+                        "Strong Python and API skills; "
+                        "no Docker experience shown."
+                    ),
+                    "token_usage": {
+                        "input_tokens": 1200,
+                        "output_tokens": 150,
+                        "total_tokens": 1350
+                    },
+                    "estimated_cost_usd": 0.000735
+                }
+            ]
+        }
+    }

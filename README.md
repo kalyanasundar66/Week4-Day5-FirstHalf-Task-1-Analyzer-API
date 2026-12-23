@@ -1,6 +1,6 @@
 ﻿# AI Resume Analyzer API
 
-An AI-powered Resume Analyzer API built using **FastAPI, Python, and Google Gemini**. The application compares candidate resumes against job descriptions and generates structured analysis, including matching scores, matched skills, missing skills, reasoning, token usage, and estimated API costs.
+An AI-powered Resume Analyzer API built using **Python, FastAPI, and Google Gemini**. The application compares candidate resumes against job descriptions and returns structured analysis, including candidate name, matching score, matched skills, missing skills, reasoning, token usage, and estimated API cost.
 
 ---
 
@@ -8,9 +8,11 @@ An AI-powered Resume Analyzer API built using **FastAPI, Python, and Google Gemi
 
 The AI Resume Analyzer API automates the initial resume-matching process.
 
-Users can upload a resume in PDF or TXT format or submit resume text directly, along with a job description.
+Users can either:
+- Upload a resume in PDF or TXT format.
+- Paste resume text directly into the API.
 
-The application extracts resume content, sends it to Google Gemini for analysis, and returns a structured JSON response.
+The user also provides a job description. The application extracts or accepts the resume content, sends it to Google Gemini for analysis, and returns a structured JSON response.
 
 ### Key Features
 
@@ -25,12 +27,14 @@ The application extracts resume content, sends it to Google Gemini for analysis,
 - Matched skills identification.
 - Missing skills identification.
 - Matching reasoning.
-- Input and output token usage.
+- Input and output token tracking.
 - Total token consumption.
 - Estimated API cost in USD.
+- Structured response validation using Pydantic.
 - Health check endpoint.
 - Interactive Swagger API documentation.
 - Environment-based API key management.
+- Clear HTTP error responses.
 
 ---
 
@@ -47,7 +51,7 @@ The application extracts resume content, sends it to Google Gemini for analysis,
 | python-dotenv | Environment variable management |
 | python-multipart | Multipart file upload support |
 
-**Gemini model:** `gemini-3.5-flash-lite` (configured model used for the successful API demonstration).
+**Configured Gemini model:** `gemini-3.5-flash-lite`
 
 ---
 
@@ -87,14 +91,15 @@ Analyzer API/
 
 | File | Responsibility |
 |---|---|
-| `app/main.py` | Initializes FastAPI and registers routes |
-| `app/routes/analyze.py` | Implements POST `/analyze` |
-| `app/schemas/response.py` | Defines Pydantic response schemas |
-| `app/services/analyzer.py` | Integrates Gemini and calculates token usage and cost |
-| `app/utils/file_validator.py` | Validates files and extracts resume text |
+| `app/main.py` | Initializes FastAPI and registers API routes |
+| `app/routes/analyze.py` | Handles POST `/analyze` requests |
+| `app/schemas/response.py` | Defines structured Pydantic response schemas |
+| `app/services/analyzer.py` | Integrates Gemini, processes analysis, and calculates token usage and cost |
+| `app/utils/file_validator.py` | Validates uploaded files and extracts resume text |
 | `.env` | Stores private API configuration |
 | `.env.example` | Provides example environment configuration |
 | `requirements.txt` | Lists Python dependencies |
+| `.gitignore` | Excludes sensitive and unnecessary files |
 
 ---
 
@@ -142,7 +147,7 @@ All dependencies installed successfully!
 
 ## 5. Environment Configuration
 
-Create a `.env` file in the project root.
+Create a `.env` file in the project root directory.
 
 ```env
 GEMINI_API_KEY=your_actual_gemini_api_key
@@ -170,21 +175,22 @@ API key loaded: True
 Model: gemini-3.5-flash-lite
 ```
 
-**Security:**
+### Security
 
 - Never hardcode API keys in Python source files.
 - Never upload `.env` to GitHub.
-- Keep `.env` in `.gitignore`.
+- Keep `.env` listed in `.gitignore`.
 - Use `.env.example` with placeholder credentials.
 - Never expose API keys in API responses or application logs.
+- Do not share private credentials in screenshots or GitHub commits.
 
-The pricing configuration contains estimates and must be checked against the selected model's current official pricing.
+**Pricing note:** The configured input and output rates are estimates used by the application. Verify the current official pricing for the selected Gemini model before relying on the reported cost.
 
 ---
 
 ## 6. Running the Application
 
-Start the FastAPI server:
+Start the FastAPI development server:
 
 ```powershell
 uvicorn app.main:app --reload
@@ -210,7 +216,7 @@ INFO: Application startup complete.
 
 ## 7. API Endpoints
 
-### 7.1 GET /health
+### 7.1 GET `/health`
 
 Checks whether the application is running.
 
@@ -231,9 +237,9 @@ GET /health
 }
 ```
 
-### 7.2 POST /analyze
+### 7.2 POST `/analyze`
 
-Compares a resume against a supplied job description using Gemini.
+Compares a candidate resume against a supplied job description using Google Gemini.
 
 **Request:**
 
@@ -251,11 +257,11 @@ multipart/form-data
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| job_description | String | Yes | Target job description |
-| file | PDF/TXT | No | Uploaded resume |
-| resume_text | String | No | Direct resume text |
+| `job_description` | String | Yes | Target job description |
+| `file` | PDF/TXT | No | Uploaded resume file |
+| `resume_text` | String | No | Direct resume text input |
 
-Provide either a file or resume text, not both.
+**Important:** Provide either `file` or `resume_text`, not both.
 
 ### Example Job Description
 
@@ -266,10 +272,10 @@ Requirements:
 
 - Python programming
 - FastAPI
-- REST API development
 - SQL
-- Git and GitHub
-- Basic machine learning knowledge
+- Git
+- Docker
+- REST API development
 - Problem-solving skills
 ```
 
@@ -279,28 +285,27 @@ Requirements:
 
 ```json
 {
-  "candidate_name": "John Smith",
-  "score": 78,
+  "candidate_name": "KALYANA SUNDAR B",
+  "score": 100,
   "matched_skills": [
     "Python",
+    "FastAPI",
     "SQL",
-    "Machine Learning"
+    "Git",
+    "Docker"
   ],
-  "missing_skills": [
-    "Docker",
-    "Kubernetes"
-  ],
-  "reasoning": "The candidate demonstrates relevant Python and machine learning experience but lacks evidence of Docker and Kubernetes.",
+  "missing_skills": [],
+  "reasoning": "The candidate's resume explicitly lists all the required technologies in the job description: Python, FastAPI, SQL (specifically mentioning MySQL and SQLite), Git, and Docker. The candidate also has practical deployment experience using FastAPI and Docker in multiple projects, making this a 100 percent match for the requested skill set.",
   "token_usage": {
-    "input_tokens": 1200,
-    "output_tokens": 150,
-    "total_tokens": 1350
+    "input_tokens": 1889,
+    "output_tokens": 144,
+    "total_tokens": 2033
   },
-  "estimated_cost_usd": 0.000735
+  "estimated_cost_usd": 0.0009267
 }
 ```
 
-*The response above is illustrative. Actual output depends on the resume, job description, Gemini response, and token usage.*
+*This is the recorded successful API demonstration. Actual analysis results depend on the resume and job description provided.*
 
 ---
 
@@ -317,6 +322,7 @@ The API validates uploaded files before sending resume content to Gemini.
 - PDFs without extractable text are rejected.
 - Empty resume text is rejected.
 - Both file and resume text cannot be supplied together.
+- Empty job descriptions are rejected.
 
 ### HTTP Error Responses
 
@@ -340,9 +346,9 @@ The API reports token consumption and estimated Gemini API cost.
 
 ### Token Usage
 
-- Input tokens: Tokens sent to Gemini.
-- Output tokens: Tokens generated by Gemini.
-- Total tokens: Combined input and output usage.
+- **Input tokens:** Tokens sent to Gemini.
+- **Output tokens:** Tokens generated by Gemini.
+- **Total tokens:** Total token usage reported by the API.
 
 ### Cost Calculation
 
@@ -356,21 +362,20 @@ Output Tokens × Output Price per 1M Tokens)
 1,000,000
 ```
 
-The cost is calculated using the configurable pricing rates in `.env`.
+The application uses configurable pricing rates from `.env`.
 
-### Actual API Demonstration
-
-The successful PDF analysis returned:
+### Latest Successful API Demonstration
 
 | Metric | Actual Result |
 |---|---:|
-| Input Tokens | 1,906 |
-| Output Tokens | 157 |
-| Total Tokens | 2,063 |
-| Estimated Cost | $0.00096430 |
+| Input Tokens | 1,889 |
+| Output Tokens | 144 |
+| Total Tokens | 2,033 |
+| Estimated Cost | $0.0009267 |
 | HTTP Status | 200 OK |
+| Gemini Model | gemini-3.5-flash-lite |
 
-These values are from the recorded successful API execution. The cost is the application's estimate using its configured rates.
+The cost is an application estimate based on the configured pricing rates, not a billing statement.
 
 ---
 
@@ -396,7 +401,7 @@ Expected:
 Application startup complete.
 ```
 
-**Result:** PASSED
+**Result: PASSED**
 
 ### Test 2: Health Check
 
@@ -417,7 +422,7 @@ Expected:
 
 HTTP Status: `200 OK`
 
-**Result:** PASSED
+**Result: PASSED**
 
 ### Test 3: Swagger Documentation
 
@@ -434,7 +439,7 @@ Verified:
 - Request body parameters
 - Response schemas
 
-**Result:** PASSED
+**Result: PASSED**
 
 ### Test 4: Successful PDF Resume Analysis
 
@@ -442,7 +447,7 @@ Input:
 
 - Resume: PDF file
 - Job description: Python Developer requirements
-- Resume text: Empty
+- Resume text: Not provided
 
 Expected:
 
@@ -460,7 +465,7 @@ Verified response:
 - Token usage
 - Estimated API cost
 
-**Result:** PASSED
+**Result: PASSED**
 
 ### Test 5: Direct Resume Text Input
 
@@ -481,35 +486,16 @@ Expected:
 HTTP 200 OK
 ```
 
-The recorded test returned:
+The recorded test returned a structured response with:
 
-```json
-{
-  "candidate_name": "John Smith",
-  "score": 60,
-  "matched_skills": [
-    "Python",
-    "FastAPI",
-    "SQL",
-    "Git"
-  ],
-  "missing_skills": [
-    "REST API development",
-    "GitHub",
-    "Basic machine learning knowledge",
-    "Problem-solving skills"
-  ],
-  "reasoning": "John Smith has 2 years of experience and possesses core technical skills such as Python, FastAPI, SQL, and Git, which align well with the job requirements. However, he lacks explicit mention of GitHub, REST API development experience beyond FastAPI, basic machine learning knowledge, and problem-solving skills in his resume, resulting in a moderate match score of 60.",
-  "token_usage": {
-    "input_tokens": 234,
-    "output_tokens": 174,
-    "total_tokens": 408
-  },
-  "estimated_cost_usd": 0.0005052
-}
-```
+- Candidate name: John Smith
+- Score: 60
+- Matched skills: Python, FastAPI, SQL, Git
+- Missing skills: REST API development, GitHub, basic machine learning knowledge, problem-solving skills
+- Token usage: 234 input, 174 output, 408 total
+- Estimated cost: $0.0005052
 
-**Result:** PASSED
+**Result: PASSED**
 
 ### Test 6: Oversized File Validation
 
@@ -535,7 +521,7 @@ Actual response:
 }
 ```
 
-**Result:** PASSED
+**Result: PASSED**
 
 ### Test 7: Scanned PDF Validation
 
@@ -559,7 +545,7 @@ Actual response:
 }
 ```
 
-**Result:** PASSED
+**Result: PASSED**
 
 ### Test 8: Zero-Byte PDF Validation
 
@@ -583,7 +569,7 @@ Actual response:
 }
 ```
 
-**Result:** PASSED
+**Result: PASSED**
 
 ### Test 9: Unsupported File Type
 
@@ -607,7 +593,7 @@ Actual response:
 }
 ```
 
-**Result:** PASSED
+**Result: PASSED**
 
 ---
 
@@ -616,7 +602,7 @@ Actual response:
 | Test Case | Expected Status | Result |
 |---|---:|---|
 | Application startup | Successful | PASSED |
-| GET /health | 200 | PASSED |
+| GET `/health` | 200 | PASSED |
 | Swagger documentation | Accessible | PASSED |
 | PDF resume analysis | 200 | PASSED |
 | Direct resume text analysis | 200 | PASSED |
@@ -625,7 +611,7 @@ Actual response:
 | Zero-byte PDF | 400 | PASSED |
 | Unsupported file type | 415 | PASSED |
 
-The successful tests demonstrate the main API functionality and file-validation behaviour.
+The successful tests demonstrate the core API functionality, structured analysis response, token reporting, and file-validation behaviour.
 
 ---
 
@@ -661,7 +647,7 @@ Resume content is transmitted to Google Gemini for processing. Only upload resum
 
 **Kalyana Sundar**
 
-GitHub:
+GitHub Profile:
 
 https://github.com/kalyanasundar66
 
@@ -677,8 +663,8 @@ The AI Resume Analyzer API demonstrates the integration of FastAPI with Google G
 
 The application supports PDF and TXT resume processing, direct text input, structured AI-generated analysis, file validation, token usage tracking, and estimated API cost reporting.
 
-The API was successfully demonstrated through Swagger UI, including successful analysis requests and validation error scenarios.
+The API was successfully demonstrated through Swagger UI, including successful resume analysis requests and file-validation error scenarios.
 
-**Project: Task 1 – Analyzer API**
+**Project:** Task 1 – Analyzer API
 
-**Status: Core implementation and documented API tests completed.**
+**Status:** Core implementation and documented API tests completed.

@@ -20,11 +20,21 @@ router = APIRouter()
     summary="Analyze Resume",
     description="Compare a resume against a job description using Gemini AI."
 )
+
 def analyze(
-    job_description: str = Form(...),
+    job_description: str = Form(
+        ...,
+        examples=[
+            "Python Developer: Python, FastAPI, SQL, Git, Docker."
+        ]
+    ),
     file: UploadFile | None = File(None),
-    resume_text: str | None = Form(None)
+    resume_text: str | None = Form(
+        None,
+        description="Paste resume text here, or upload a file (not both)."
+    )
 ):
+
     """
     Analyze an uploaded resume or directly submitted resume text.
     """

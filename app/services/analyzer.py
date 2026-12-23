@@ -18,21 +18,32 @@ logger = logging.getLogger(__name__)
 # Load environment variables
 load_dotenv()
 
+
+# Gemini configuration
 GEMINI_MODEL = os.getenv(
     "GEMINI_MODEL",
     "gemini-2.5-flash"
 )
 
 INPUT_COST_PER_1M = float(
-    os.getenv("GEMINI_INPUT_COST_PER_1M", "0.30")
+    os.getenv(
+        "GEMINI_INPUT_COST_PER_1M",
+        "0.30"
+    )
 )
 
 OUTPUT_COST_PER_1M = float(
-    os.getenv("GEMINI_OUTPUT_COST_PER_1M", "2.50")
+    os.getenv(
+        "GEMINI_OUTPUT_COST_PER_1M",
+        "2.50"
+    )
 )
 
 
-def analyze_resume(resume_text: str, job_description: str) -> dict:
+def analyze_resume(
+    resume_text: str,
+    job_description: str
+) -> dict:
     """
     Compare resume with job description using Gemini.
 
@@ -139,6 +150,18 @@ IMPORTANT RULES:
             ) or 0
         )
 
+        # Include Gemini thinking tokens
+        # in billable output tokens.
+        thinking_tokens = (
+            getattr(
+                usage,
+                "thoughts_token_count",
+                0
+            ) or 0
+        )
+
+        output_tokens += thinking_tokens
+
         total_tokens = (
             getattr(
                 usage,
@@ -187,7 +210,7 @@ IMPORTANT RULES:
     except Exception as exc:
 
         # Log safe diagnostic information.
-        # Never log the API key or full provider exception.
+        # Never log API keys or full provider exceptions.
         logger.error(
             "Gemini error type: %s",
             type(exc).__name__
@@ -209,4 +232,4 @@ IMPORTANT RULES:
                 "Resume analysis failed. "
                 "Check server diagnostics."
             )
-        )
+        ) from None
