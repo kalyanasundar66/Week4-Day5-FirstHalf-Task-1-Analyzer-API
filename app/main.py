@@ -10,7 +10,7 @@ app = FastAPI(
     description=(
         "An AI-powered Resume Analyzer API that compares "
         "candidate resumes with job descriptions using "
-        "Google Gemini 2.5 Flash."
+        "Google Gemini."
     ),
     version="1.0.0"
 )
